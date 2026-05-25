@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kontrol Lampu ESP32</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background: #f0f2f5; margin-top: 100px; }
+        .container { background: white; max-width: 350px; margin: 0 auto; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .btn { padding: 15px 40px; font-size: 18px; font-weight: bold; color: white; border: none; border-radius: 50px; cursor: pointer; transition: 0.3s; width: 100%; }
+        .saklar-off { background-color: #e74c3c; box-shadow: 0 4px #c0392b; }
+        .saklar-on { background-color: #2ecc71; box-shadow: 0 4px #27ae60; }
+        .btn:active { transform: translateY(4px); box-shadow: none; }
+        h2 { color: #333; margin-bottom: 25px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>KONTROL LAMPU</h2>
+    
+    <!-- Tombol Saklar Lampu -->
+    <button id="lampBtn" class="btn saklar-off" onclick="tekanSaklar()">LAMPU: OFF</button>
+</div>
+
+<script>
+    function tekanSaklar() {
+        // Mengirim perintah klik ke backend Python Flask
+        fetch('/toggle', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                const btn = document.getElementById('lampBtn');
+                
+                // Mengubah tampilan tombol berdasarkan respon dari Python
+                if (data.status) {
+                    btn.innerText = "LAMPU: ON";
+                    btn.className = "btn saklar-on";
+                } else {
+                    btn.innerText = "LAMPU: OFF";
+                    btn.className = "btn saklar-off";
+                }
+            });
+    }
+
+    // Opsi tambahan: Cek status terbaru dari server saat halaman web pertama kali dibuka
+    window.onload = function() {
+        fetch('/status')
+            .then(response => response.json())
+            .then(data => {
+                const btn = document.getElementById('lampBtn');
+                if (data.status === 1) {
+                    btn.innerText = "LAMPU: ON";
+                    btn.className = "btn saklar-on";
+                }
+            });
+    }
+</script>
+
+</body>
+</html>
